@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#087f78">
+  <meta name="description" content="متابعة العملاء والعقود والأقساط محليًا على جهازك">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="أقساطي">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>أقساطي</title>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">إدارة مالية مبسطة</p>
+        <h1 id="page-title">أقساطي</h1>
+      </div>
+      <button id="install-button" class="icon-button hidden" type="button" aria-label="تثبيت التطبيق" title="تثبيت التطبيق">
+        <span aria-hidden="true">↓</span>
+      </button>
+    </header>
+
+    <main>
+      <section id="dashboard-page" class="page active" data-page="dashboard">
+        <article class="hero-card">
+          <div>
+            <span class="hero-icon" aria-hidden="true">↗</span>
+            <p id="today-label"></p>
+          </div>
+          <h2>نظرة مالية واضحة</h2>
+          <p>تابع التحصيل والاستحقاقات والعقود من مكان واحد.</p>
+        </article>
+
+        <div class="metrics" id="metrics"></div>
+
+        <div class="section-heading">
+          <h2>الأقساط القادمة</h2>
+          <button class="text-button" data-nav="installments">عرض الكل</button>
+        </div>
+        <div id="upcoming-list" class="stack-list"></div>
+
+        <div id="overdue-section" class="hidden">
+          <div class="section-heading danger-heading"><h2>تحتاج إلى متابعة</h2></div>
+          <div id="overdue-list" class="stack-list"></div>
+        </div>
+      </section>
+
+      <section id="customers-page" class="page" data-page="customers">
+        <div class="page-actions">
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="customer-search" type="search" placeholder="الاسم أو الجوال أو الهوية" autocomplete="off">
+          </label>
+          <button class="primary-button" id="add-customer-button" type="button">+ عميل جديد</button>
+        </div>
+        <div id="customers-list" class="card-list"></div>
+      </section>
+
+      <section id="installments-page" class="page" data-page="installments">
+        <div class="segmented" id="installment-filters" role="group" aria-label="تصفية الأقساط">
+          <button class="active" data-filter="all">الكل</button>
+          <button data-filter="upcoming">قادمة</button>
+          <button data-filter="overdue">متأخرة</button>
+          <button data-filter="paid">مدفوعة</button>
+        </div>
+        <div id="installments-list" class="card-list"></div>
+      </section>
+
+      <section id="contracts-page" class="page" data-page="contracts">
+        <div class="page-actions split-actions">
+          <button class="primary-button" id="add-contract-button" type="button">+ عقد جديد</button>
+          <button class="secondary-button" id="backup-button" type="button">نسخة احتياطية</button>
+        </div>
+        <div id="contracts-list" class="card-list"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <button class="active" data-nav="dashboard"><span>▦</span><small>الرئيسية</small></button>
+      <button data-nav="customers"><span>♙</span><small>العملاء</small></button>
+      <button data-nav="installments"><span>◷</span><small>الأقساط</small></button>
+      <button data-nav="contracts"><span>▤</span><small>العقود</small></button>
+    </nav>
+  </div>
+
+  <dialog id="customer-dialog" class="sheet-dialog">
+    <form id="customer-form" method="dialog">
+      <div class="dialog-header">
+        <button class="text-button" value="cancel" formnovalidate>إلغاء</button>
+        <h2>عميل جديد</h2>
+        <button class="text-button strong" id="save-customer" value="default">حفظ</button>
+      </div>
+      <div class="form-body">
+        <label>اسم العميل <b>*</b><input name="name" required maxlength="100" autocomplete="name"></label>
+        <label>رقم الجوال<input name="phone" inputmode="tel" maxlength="30" autocomplete="tel"></label>
+        <label>رقم الهوية<input name="nationalId" inputmode="numeric" maxlength="30"></label>
+        <label>العنوان<textarea name="address" rows="2" maxlength="250"></textarea></label>
+        <label>ملاحظات<textarea name="notes" rows="3" maxlength="500"></textarea></label>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="contract-dialog" class="sheet-dialog">
+    <form id="contract-form" method="dialog">
+      <div class="dialog-header">
+        <button class="text-button" value="cancel" formnovalidate>إلغاء</button>
+        <h2>عقد جديد</h2>
+        <button class="text-button strong" id="save-contract" value="default">إنشاء</button>
+      </div>
+      <div class="form-body">
+        <fieldset>
+          <legend>العقد والعميل</legend>
+          <label>العميل <b>*</b><select name="customerId" id="contract-customer" required></select></label>
+          <label>رقم العقد <b>*</b><input name="number" required maxlength="50"></label>
+          <label>عنوان العقد<input name="title" value="عقد بيع بالتقسيط" maxlength="150"></label>
+          <label>وصف السلعة أو الخدمة <b>*</b><textarea name="itemDescription" rows="3" required maxlength="1000"></textarea></label>
+        </fieldset>
+        <fieldset>
+          <legend>القيمة وجدول السداد</legend>
+          <label>إجمالي العقد (ر.س) <b>*</b><input name="totalAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
+          <label>الدفعة المقدمة (ر.س)<input name="downPayment" type="number" inputmode="decimal" min="0" step="0.01" value="0"></label>
+          <label>عدد الأقساط<input name="installmentCount" type="number" inputmode="numeric" min="1" max="120" value="12" required></label>
+          <label>تاريخ أول استحقاق<input name="firstDueDate" type="date" required></label>
+          <div class="calculation-box">
+            <span>المتبقي <strong id="remaining-preview">٠ ر.س</strong></span>
+            <span>القسط التقريبي <strong id="installment-preview">٠ ر.س</strong></span>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>بيانات البائع</legend>
+          <label>اسم البائع أو المنشأة <b>*</b><input name="sellerName" required maxlength="150"></label>
+          <label>رقم الهوية أو السجل<input name="sellerId" maxlength="50"></label>
+          <label>المدينة<input name="city" value="الرياض" maxlength="100"></label>
+        </fieldset>
+        <fieldset>
+          <legend>الشروط والأحكام</legend>
+          <label class="sr-only" for="terms">الشروط والأحكام</label>
+          <textarea id="terms" name="terms" rows="7" maxlength="4000">يلتزم الطرف الثاني بسداد الأقساط في مواعيدها المحددة. وأي تعديل على هذا العقد لا يكون نافذًا إلا بموافقة الطرفين كتابةً. وتخضع العلاقة للأنظمة السارية في المملكة العربية السعودية.</textarea>
+          <p class="legal-note">⚠ راجع الصياغة مع مختص قانوني قبل اعتماد العقد أو توقيعه.</p>
+        </fieldset>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="sheet-dialog detail-dialog">
+    <div class="dialog-header">
+      <button class="text-button" id="close-detail">إغلاق</button>
+      <h2>تفاصيل العقد</h2>
+      <button class="text-button strong" id="share-contract">مشاركة</button>
+    </div>
+    <div id="contract-detail" class="form-body"></div>
+  </dialog>
+
+  <dialog id="backup-dialog" class="sheet-dialog compact-dialog">
+    <div class="dialog-header">
+      <button class="text-button" id="close-backup">إغلاق</button>
+      <h2>النسخة الاحتياطية</h2>
+      <span></span>
+    </div>
+    <div class="form-body">
+      <p class="info-card">احفظ نسخة من بياناتك بانتظام. البيانات موجودة على هذا الجهاز فقط، وقد تضيع عند حذف بيانات Safari.</p>
+      <button class="primary-button full-button" id="export-data">تصدير البيانات</button>
+      <label class="secondary-button full-button file-button">استيراد نسخة احتياطية<input id="import-data" type="file" accept="application/json,.json"></label>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+ارفع جميع الملفات التسعة الموجودة بجانب هذا الملف إلى جذر مستودع aqsati.
+لا ترفع المجلد المضغوط نفسه؛ فك الضغط أولًا ثم حدد الملفات.
+
+بعد الرفع افتح:
+Repository Settings > Pages
+Source: Deploy from a branch
+Branch: main
+Folder: /(root)
+ثم Save.
